@@ -997,26 +997,90 @@ def page_about():
 
 
 PAGES = {
-    "🏠 Startseite": page_home,
-    "🤖 KI-Hautanalyse": page_analysis,
-    "🧴 Pflegeplan": page_routine,
-    "📔 Pflege-Tagebuch": page_diary,
-    "📊 Haut-Statistik": page_statistics,
-    "🧪 Wirkstoff-Lexikon": page_actives,
-    "🎯 Hautpflege-Quiz": page_quiz,
-    "🔎 Inhaltsstoffe-Check": page_ingredients,
-    "ℹ️ Info & Datenschutz": page_about,
+    "Start": page_home,
+    "KI-Analyse": page_analysis,
+    "Pflegeplan": page_routine,
+    "Tagebuch": page_diary,
+    "Statistik": page_statistics,
+    "Wirkstoffe": page_actives,
+    "Quiz": page_quiz,
+    "Inhaltsstoffe": page_ingredients,
+    "Info": page_about,
 }
 
+# ---------- Design der Navigation und der Buttons ----------
 html("""
-<div style="padding:0.6rem 0 1.2rem 0; text-align:center;">
-<div class="logo-badge">🌸</div>
-<div class="logo-name">SkinCareApp</div>
-<div class="logo-tag">DEINE PERSÖNLICHE SKINCARE-WELT</div>
-</div>
-""", sidebar=True)
+<style>
+/* Seitenleiste ausblenden: die Navigation steht jetzt oben */
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] {
+    display: none !important;
+}
+.brand {display: flex; align-items: center; justify-content: center; gap: 0.9rem; margin-bottom: 1rem;}
+.brand .logo-badge {margin: 0; width: 50px; height: 50px; font-size: 1.5rem;}
+.brand-name {font-family: Georgia, 'Times New Roman', serif; font-size: 1.7rem; font-weight: 700; color: #4A3328; line-height: 1.1;}
+.brand-tag {color: #967D72; font-size: 0.72rem; letter-spacing: 0.14em;}
 
-selected_page = st.sidebar.radio("Navigation", list(PAGES))
+/* Menü als schwebende Pillen-Leiste (bleibt beim Scrollen oben) */
+.st-key-nav {position: sticky; top: 0.6rem; z-index: 60; margin-bottom: 1.4rem;}
+.st-key-nav [role="radiogroup"] {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem;
+    background: rgba(255,255,255,0.74); backdrop-filter: blur(10px);
+    border: 1px solid rgba(140,100,90,0.14); border-radius: 999px; padding: 0.4rem;
+    box-shadow: 0 10px 30px rgba(93,60,50,0.10);
+}
+.st-key-nav label[data-baseweb="radio"] {
+    margin: 0; padding: 0.5rem 1.15rem; border-radius: 999px; cursor: pointer;
+    transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+.st-key-nav label[data-baseweb="radio"] > div:first-child {display: none;}
+.st-key-nav label[data-baseweb="radio"] p {
+    margin: 0; font-weight: 600; font-size: 0.92rem; color: #7A5F54; transition: color 0.2s ease;
+}
+.st-key-nav label[data-baseweb="radio"]:hover {background: rgba(216,167,160,0.22); transform: translateY(-2px);}
+.st-key-nav label[data-baseweb="radio"]:has(input:checked) {
+    background: linear-gradient(135deg, #E2B5AE, #C99189);
+    box-shadow: 0 8px 20px rgba(183,127,118,0.38);
+    animation: navpop 0.35s ease;
+}
+.st-key-nav label[data-baseweb="radio"]:has(input:checked) p {color: #FFFFFF;}
+@keyframes navpop {
+    0% {transform: scale(0.92);}
+    60% {transform: scale(1.07);}
+    100% {transform: scale(1);}
+}
+
+/* Buttons: Glanz-Effekt beim Darüberfahren, Drück-Effekt beim Klicken */
+.stButton > button, .stDownloadButton > button {position: relative; overflow: hidden;}
+.stButton > button:before, .stDownloadButton > button:before {
+    content: ""; position: absolute; top: 0; left: -120%; width: 70%; height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.55), transparent);
+    transform: skewX(-20deg); transition: left 0.7s ease; pointer-events: none;
+}
+.stButton > button:hover:before, .stDownloadButton > button:hover:before {left: 150%;}
+.stButton > button:active, .stDownloadButton > button:active {
+    transform: scale(0.95); box-shadow: 0 3px 8px rgba(183,127,118,0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .st-key-nav label[data-baseweb="radio"], .stButton > button, .stDownloadButton > button {transition: none;}
+    .st-key-nav label[data-baseweb="radio"]:has(input:checked) {animation: none;}
+    .stButton > button:before, .stDownloadButton > button:before {display: none;}
+}
+</style>
+""")
+
+html("""
+<div class="brand">
+<div class="logo-badge">🌸</div>
+<div>
+<div class="brand-name">SkinCareApp</div>
+<div class="brand-tag">DEINE PERSÖNLICHE SKINCARE-WELT</div>
+</div>
+</div>
+""")
+
+selected_page = st.radio("Navigation", list(PAGES), horizontal=True, key="nav",
+                         label_visibility="collapsed")
 PAGES[selected_page]()
 
 divider()
