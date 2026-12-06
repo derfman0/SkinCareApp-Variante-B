@@ -997,59 +997,110 @@ def page_about():
 
 
 PAGES = {
-    "Start": page_home,
-    "KI-Analyse": page_analysis,
-    "Pflegeplan": page_routine,
-    "Tagebuch": page_diary,
-    "Statistik": page_statistics,
-    "Wirkstoffe": page_actives,
-    "Quiz": page_quiz,
-    "Inhaltsstoffe": page_ingredients,
-    "Info": page_about,
+    "Start": ("home", page_home),
+    "KI-Analyse": ("psychology", page_analysis),
+    "Pflegeplan": ("spa", page_routine),
+    "Tagebuch": ("menu_book", page_diary),
+    "Statistik": ("bar_chart", page_statistics),
+    "Wirkstoffe": ("science", page_actives),
+    "Quiz": ("quiz", page_quiz),
+    "Inhaltsstoffe": ("fact_check", page_ingredients),
+    "Info": ("info", page_about),
 }
 
-# ---------- Design der Navigation und der Buttons ----------
+# ---------- Design: Farben, Menü-Kacheln, Buttons, Animationen ----------
 html("""
 <style>
-/* Seitenleiste ausblenden: die Navigation steht jetzt oben */
+/* Seitenleiste ausblenden: die Navigation steht oben */
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] {
     display: none !important;
 }
-.brand {display: flex; align-items: center; justify-content: center; gap: 0.9rem; margin-bottom: 1rem;}
+
+/* ----- Farbige Überschriften ----- */
+.hero-title {
+    background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important;
+    -webkit-text-fill-color: initial !important; color: #4A3328;
+}
+.grad {
+    background: linear-gradient(90deg, #9C4A5C, #D4768A, #E39A7B, #D4768A, #9C4A5C);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    animation: shimmer 9s linear infinite;
+}
+.hero-title .emoji {-webkit-text-fill-color: initial; color: initial;}
+@keyframes shimmer {
+    from {background-position: 0% center;}
+    to {background-position: 200% center;}
+}
+h2, h3 {color: #9C4A5C !important;}
+.section-title {
+    border-left: 4px solid #D4768A;
+    background: linear-gradient(90deg, #9C4A5C, #D4768A); -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+}
+.hero-eyebrow {color: #D4768A;}
+.stat-chip b {color: #D4768A;}
+
+/* ----- Kopfzeile ----- */
+.brand {display: flex; align-items: center; justify-content: center; gap: 0.9rem; margin-bottom: 1.2rem;}
 .brand .logo-badge {margin: 0; width: 50px; height: 50px; font-size: 1.5rem;}
-.brand-name {font-family: Georgia, 'Times New Roman', serif; font-size: 1.7rem; font-weight: 700; color: #4A3328; line-height: 1.1;}
+.brand-name {font-family: Georgia, 'Times New Roman', serif; font-size: 1.7rem; font-weight: 700; line-height: 1.1;}
 .brand-tag {color: #967D72; font-size: 0.72rem; letter-spacing: 0.14em;}
 
-/* Menü als schwebende Pillen-Leiste (bleibt beim Scrollen oben) */
-.st-key-nav {position: sticky; top: 0.6rem; z-index: 60; margin-bottom: 1.4rem;}
-.st-key-nav [role="radiogroup"] {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem;
-    background: rgba(255,255,255,0.74); backdrop-filter: blur(10px);
-    border: 1px solid rgba(140,100,90,0.14); border-radius: 999px; padding: 0.4rem;
-    box-shadow: 0 10px 30px rgba(93,60,50,0.10);
+/* ----- Menü: quadratische Kacheln ----- */
+.st-key-menu {
+    display: grid !important; grid-template-columns: repeat(3, minmax(0, 120px));
+    justify-content: center; gap: 0.8rem; margin-bottom: 1.8rem;
 }
-.st-key-nav label[data-baseweb="radio"] {
-    margin: 0; padding: 0.5rem 1.15rem; border-radius: 999px; cursor: pointer;
-    transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
+.st-key-menu > div {width: 100% !important;}
+.st-key-menu .stButton {width: 100%;}
+.st-key-menu button {
+    width: 100%; aspect-ratio: 1 / 1; height: auto; min-height: 0; padding: 0.5rem;
+    border-radius: 22px; border: 1.5px solid rgba(216,167,160,0.55);
+    background: rgba(255,255,255,0.88); color: #7A5F54;
+    box-shadow: 0 8px 20px rgba(93,60,50,0.09);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background 0.25s ease;
 }
-.st-key-nav label[data-baseweb="radio"] > div:first-child {display: none;}
-.st-key-nav label[data-baseweb="radio"] p {
-    margin: 0; font-weight: 600; font-size: 0.92rem; color: #7A5F54; transition: color 0.2s ease;
+.st-key-menu button > div {width: 100%; height: 100%;}
+.st-key-menu button > div > span {
+    width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 0.45rem;
 }
-.st-key-nav label[data-baseweb="radio"]:hover {background: rgba(216,167,160,0.22); transform: translateY(-2px);}
-.st-key-nav label[data-baseweb="radio"]:has(input:checked) {
-    background: linear-gradient(135deg, #E2B5AE, #C99189);
-    box-shadow: 0 8px 20px rgba(183,127,118,0.38);
-    animation: navpop 0.35s ease;
+.st-key-menu button [data-testid="stIconMaterial"] {font-size: 2.1rem !important; color: #D4768A; transition: color 0.2s ease;}
+.st-key-menu button p {margin: 0; font-size: 0.86rem; font-weight: 700; letter-spacing: 0.01em; color: #7A5F54;}
+.st-key-menu button:hover {
+    transform: translateY(-7px) rotate(-2.5deg) scale(1.05);
+    box-shadow: 0 18px 34px rgba(183,127,118,0.28); background: #FFFFFF; border-color: #D4768A;
 }
-.st-key-nav label[data-baseweb="radio"]:has(input:checked) p {color: #FFFFFF;}
-@keyframes navpop {
-    0% {transform: scale(0.92);}
-    60% {transform: scale(1.07);}
-    100% {transform: scale(1);}
+.st-key-menu button:hover [data-testid="stIconMaterial"] {animation: iconhop 0.55s ease;}
+@keyframes iconhop {
+    0%, 100% {transform: translateY(0);}
+    35% {transform: translateY(-8px) scale(1.15);}
+    65% {transform: translateY(0) scale(0.95);}
+}
+.st-key-menu button:active {
+    transform: scale(0.84) !important; box-shadow: 0 0 0 10px rgba(212,118,138,0.28) !important;
+}
+@keyframes tilepop {
+    0% {transform: scale(0.78) rotate(-8deg);}
+    55% {transform: translateY(-6px) scale(1.12) rotate(3deg);}
+    100% {transform: translateY(-4px) scale(1) rotate(0);}
+}
+@media (min-width: 1000px) {
+    .st-key-menu {grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0.6rem;}
+    .st-key-menu button {padding: 0.3rem;}
+    .st-key-menu button [data-testid="stIconMaterial"] {font-size: 1.9rem !important;}
+    .st-key-menu button p {font-size: 0.78rem;}
+}
+@media (max-width: 640px) {
+    .st-key-menu {grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem;}
+    .st-key-menu button [data-testid="stIconMaterial"] {font-size: 1.7rem !important;}
+    .st-key-menu button p {font-size: 0.74rem;}
+    .hero-title {font-size: 1.9rem !important;}
+    .hero {padding: 1.6rem 1.4rem;}
 }
 
-/* Buttons: Glanz-Effekt beim Darüberfahren, Drück-Effekt beim Klicken */
+/* ----- Andere Buttons: Glanz beim Darüberfahren, deutlicher Drück-Effekt mit Ring ----- */
 .stButton > button, .stDownloadButton > button {position: relative; overflow: hidden;}
 .stButton > button:before, .stDownloadButton > button:before {
     content: ""; position: absolute; top: 0; left: -120%; width: 70%; height: 100%;
@@ -1058,30 +1109,68 @@ html("""
 }
 .stButton > button:hover:before, .stDownloadButton > button:hover:before {left: 150%;}
 .stButton > button:active, .stDownloadButton > button:active {
-    transform: scale(0.95); box-shadow: 0 3px 8px rgba(183,127,118,0.25);
+    transform: scale(0.9); box-shadow: 0 0 0 8px rgba(216,167,160,0.38);
 }
 
+/* ----- Einblend-Animationen: Seiten und Ergebnisse gleiten sanft herein ----- */
+@keyframes fadeup {
+    from {opacity: 0; transform: translateY(16px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+.hero, .section-card, .feature-card, .stat-chip, .stat-card, .step, .bar-row, .quote {
+    animation: fadeup 0.55s ease backwards;
+}
+/* Ergebnis-Balken wachsen von links nach rechts */
+@keyframes grow {from {transform: scaleX(0);}}
+.bar-fill {transform-origin: left center; animation: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;}
+
 @media (prefers-reduced-motion: reduce) {
-    .st-key-nav label[data-baseweb="radio"], .stButton > button, .stDownloadButton > button {transition: none;}
-    .st-key-nav label[data-baseweb="radio"]:has(input:checked) {animation: none;}
+    .grad, .hero, .section-card, .feature-card, .stat-chip, .stat-card, .step, .bar-row, .quote, .bar-fill,
+    .st-key-menu button:hover [data-testid="stIconMaterial"] {animation: none;}
+    .st-key-menu button, .stButton > button, .stDownloadButton > button {transition: none;}
     .stButton > button:before, .stDownloadButton > button:before {display: none;}
 }
 </style>
 """)
 
+if "page" not in st.session_state:
+    st.session_state.page = "Start"
+
+
+def go_to(name):
+    """Wird beim Klick auf eine Menü-Kachel aufgerufen."""
+    st.session_state.page = name
+
+
 html("""
 <div class="brand">
 <div class="logo-badge">🌸</div>
 <div>
-<div class="brand-name">SkinCareApp</div>
+<div class="brand-name"><span class="grad">SkinCareApp</span></div>
 <div class="brand-tag">DEINE PERSÖNLICHE SKINCARE-WELT</div>
 </div>
 </div>
 """)
 
-selected_page = st.radio("Navigation", list(PAGES), horizontal=True, key="nav",
-                         label_visibility="collapsed")
-PAGES[selected_page]()
+# Menü: eine quadratische Kachel pro Seite (Symbole sind Material-Icons, keine Emojis)
+with st.container(key="menu"):
+    for index, (name, (icon, _)) in enumerate(PAGES.items()):
+        st.button(name, key=f"navbtn_{index}", icon=f":material/{icon}:", on_click=go_to, args=(name,))
+
+# Die aktive Kachel bekommt Farbe, Schatten und eine Pop-Animation
+aktiv = list(PAGES).index(st.session_state.page)
+html("""
+<style>
+.st-key-navbtn_AKTIV button {
+    background: linear-gradient(135deg, #D4768A, #E39A7B) !important; border-color: transparent !important;
+    box-shadow: 0 16px 32px rgba(212,118,138,0.45) !important;
+    transform: translateY(-4px); animation: tilepop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.st-key-navbtn_AKTIV button p, .st-key-navbtn_AKTIV button [data-testid="stIconMaterial"] {color: #FFFFFF !important;}
+</style>
+""".replace("AKTIV", str(aktiv)))
+
+PAGES[st.session_state.page][1]()
 
 divider()
 html(f"""
